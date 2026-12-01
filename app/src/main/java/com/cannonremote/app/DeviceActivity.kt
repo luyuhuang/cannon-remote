@@ -2,9 +2,7 @@ package com.cannonremote.app
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
-import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -62,6 +60,8 @@ import com.cannonremote.app.ble.isCanonDevice
 import com.cannonremote.app.data.AppPrefs
 import com.cannonremote.app.ui.BlePermissions
 import com.cannonremote.app.ui.theme.CanonRemoteTheme
+import com.cannonremote.app.ui.theme.applyWindowTheme
+import com.cannonremote.app.ui.theme.extended
 import kotlinx.coroutines.delay
 
 /** 扫描列表条目 */
@@ -89,15 +89,14 @@ class DeviceActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // 应用固定深色主题：强制状态栏/导航栏图标为浅色（白色）
-        enableEdgeToEdge(
-            statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
-            navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
-        )
+        val app = application as CanonRemoteApp
+        // 窗口背景、系统栏图标明暗按应用主题设置（默认跟随系统，可在设置中切换）
+        applyWindowTheme(app.prefs.themeMode)
         setContent {
-            CanonRemoteTheme {
+            val themeMode by app.prefs.themeModeFlow.collectAsStateWithLifecycle()
+            CanonRemoteTheme(themeMode) {
                 DeviceScreen(
-                    app = application as CanonRemoteApp,
+                    app = app,
                     doScan = doScan,
                     onScanRequested = {
                         if (BlePermissions.granted(this)) {
@@ -340,9 +339,9 @@ private fun RememberedCard(
                             .clip(CircleShape)
                             .background(
                                 when (connectionState) {
-                                    is ConnectionState.Connected -> Color(0xFF4ADE80)
+                                    is ConnectionState.Connected -> MaterialTheme.extended.success
                                     is ConnectionState.Connecting -> MaterialTheme.colorScheme.tertiary
-                                    ConnectionState.Disconnected -> Color(0xFF55555C)
+                                    ConnectionState.Disconnected -> MaterialTheme.extended.inactive
                                 }
                             ),
                     )

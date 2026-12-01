@@ -2,6 +2,8 @@ package com.cannonremote.app.data
 
 import android.content.Context
 import android.content.SharedPreferences
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 
 /** 音量键可映射的遥控功能 */
 enum class VolumeKeyAction {
@@ -17,7 +19,19 @@ enum class VolumeKeyAction {
     }
 }
 
-/** 应用偏好：记住的相机设备、拍摄参数。 */
+/** 界面主题模式 */
+enum class ThemeMode {
+    SYSTEM, LIGHT, DARK;
+
+    /** 设置界面显示名 */
+    val label: String get() = when (this) {
+        SYSTEM -> "跟随系统"
+        LIGHT -> "浅色"
+        DARK -> "深色"
+    }
+}
+
+/** 应用偏好：记住的相机设备、拍摄参数、界面主题。 */
 class AppPrefs(context: Context) {
 
     data class RememberedDevice(val address: String, val name: String)
@@ -99,6 +113,24 @@ class AppPrefs(context: Context) {
             sp.edit().putBoolean(KEY_SCREEN_OFF_VOLUME_KEYS, value).apply()
         }
 
+    private val _themeMode = MutableStateFlow(themeModeFromPrefs())
+
+    /** 界面主题模式，默认跟随系统；界面通过 [themeModeFlow] 订阅，修改后立即生效 */
+    var themeMode: ThemeMode
+        get() = _themeMode.value
+        set(value) {
+            sp.edit().putString(KEY_THEME_MODE, value.name).apply()
+            _themeMode.value = value
+        }
+
+    /** 主题模式的响应式视图，供各界面在设置变更后即时重绘 */
+    val themeModeFlow: StateFlow<ThemeMode> = _themeMode
+
+    private fun themeModeFromPrefs(): ThemeMode =
+        sp.getString(KEY_THEME_MODE, null)?.let { name ->
+            runCatching { ThemeMode.valueOf(name) }.getOrNull()
+        } ?: ThemeMode.SYSTEM
+
     private fun volumeAction(key: String): VolumeKeyAction =
         sp.getString(key, null)?.let { name ->
             runCatching { VolumeKeyAction.valueOf(name) }.getOrNull()
@@ -127,5 +159,6 @@ class AppPrefs(context: Context) {
         private const val KEY_VOLUME_UP_ACTION = "volume_up_action"
         private const val KEY_VOLUME_DOWN_ACTION = "volume_down_action"
         private const val KEY_SCREEN_OFF_VOLUME_KEYS = "screen_off_volume_keys"
+        private const val KEY_THEME_MODE = "theme_mode"
     }
 }

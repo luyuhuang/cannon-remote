@@ -8,9 +8,7 @@ import android.os.Bundle
 import android.view.HapticFeedbackConstants
 import android.view.KeyEvent
 import androidx.activity.ComponentActivity
-import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -85,6 +83,8 @@ import com.cannonremote.app.shooting.DelayedState
 import com.cannonremote.app.shooting.IntervalState
 import com.cannonremote.app.ui.BlePermissions
 import com.cannonremote.app.ui.theme.CanonRemoteTheme
+import com.cannonremote.app.ui.theme.applyWindowTheme
+import com.cannonremote.app.ui.theme.extended
 
 class MainActivity : ComponentActivity() {
 
@@ -170,16 +170,14 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // 应用固定深色主题：强制状态栏/导航栏图标为浅色（白色），
-        // 否则系统浅色模式下图标是黑的，在深色背景上看不见
-        enableEdgeToEdge(
-            statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
-            navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
-        )
+        val app = application as CanonRemoteApp
+        // 窗口背景、系统栏图标明暗按应用主题设置（默认跟随系统，可在设置中切换）
+        applyWindowTheme(app.prefs.themeMode)
         setContent {
-            CanonRemoteTheme {
+            val themeMode by app.prefs.themeModeFlow.collectAsStateWithLifecycle()
+            CanonRemoteTheme(themeMode) {
                 MainScreen(
-                    app = application as CanonRemoteApp,
+                    app = app,
                     onRequestPermissions = {
                         permissionLauncher.launch(BlePermissions.required())
                     },
@@ -323,14 +321,14 @@ private fun ConnectionCard(state: ConnectionState, error: String?, hint: String?
                     Icon(
                         Icons.Filled.Bluetooth,
                         contentDescription = null,
-                        tint = Color(0xFF4ADE80),
+                        tint = MaterialTheme.extended.success,
                         modifier = Modifier.size(22.dp),
                     )
                     Spacer(Modifier.width(12.dp))
                     Text(
                         "已连接 · ${state.deviceName ?: "相机"}",
                         style = MaterialTheme.typography.bodyLarge,
-                        color = Color(0xFF4ADE80),
+                        color = MaterialTheme.extended.success,
                     )
                 }
 
@@ -403,7 +401,7 @@ private fun ControlsRow(state: ConnectionState, shooting: com.cannonremote.app.s
             Text(
                 "AF",
                 fontSize = 26.sp,
-                color = if (connected) MaterialTheme.colorScheme.secondary else Color(0xFF55555C),
+                color = if (connected) MaterialTheme.colorScheme.secondary else MaterialTheme.extended.inactive,
             )
         }
         // 快门按钮（按住拍摄，松开结束曝光）：快门光圈图标，避免误读为“录像”的实心圆
@@ -417,7 +415,7 @@ private fun ControlsRow(state: ConnectionState, shooting: com.cannonremote.app.s
                 painter = painterResource(R.drawable.ic_shutter),
                 contentDescription = "快门",
                 modifier = Modifier.size(112.dp),
-                tint = if (connected) MaterialTheme.colorScheme.primary else Color(0xFF55555C),
+                tint = if (connected) MaterialTheme.colorScheme.primary else MaterialTheme.extended.inactive,
             )
         }
     }
@@ -455,7 +453,7 @@ fun HoldableCircleButton(
             )
             .border(
                 width = 3.dp,
-                color = if (enabled) MaterialTheme.colorScheme.primary else Color(0xFF3A3A42),
+                color = if (enabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
                 shape = CircleShape,
             )
             .then(
@@ -559,7 +557,7 @@ private fun DelayedCard(
                         enabled = connected && (secondsText.toIntOrNull() ?: 0) > 0,
                         colors = ButtonDefaults.buttonColors(
                             containerColor = MaterialTheme.colorScheme.tertiary,
-                            contentColor = Color(0xFF101828),
+                            contentColor = MaterialTheme.colorScheme.onTertiary,
                         ),
                     ) {
                         Text("开始")

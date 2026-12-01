@@ -1,5 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="window_background">#FF121212</color>
-    <color name="ic_launcher_background">#FF121212</color>
+    <!-- 窗口背景（Compose 首帧之前可见）。默认浅色，values-night 下切为深色；
+         应用内强制主题时由 applyWindowTheme 在 onCreate 覆盖 -->
+    <color name="window_background">@color/window_background_light</color>
+    <color name="window_background_light">#FFF7F7FA</color>
+    <color name="window_background_dark">#FF121212</color>
+    <color name="ic_launcher_background">#FFFF4B44</color>
 </resources>

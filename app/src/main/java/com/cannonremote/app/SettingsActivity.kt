@@ -4,9 +4,7 @@ import android.content.Intent
 import android.os.Bundle
 import android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS
 import androidx.activity.ComponentActivity
-import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -32,6 +30,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
@@ -51,24 +52,27 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.cannonremote.app.data.AppPrefs
+import com.cannonremote.app.data.ThemeMode
 import com.cannonremote.app.data.VolumeKeyAction
 import com.cannonremote.app.mediakey.VolumeKeyAccessibilityService
 import com.cannonremote.app.ui.theme.CanonRemoteTheme
+import com.cannonremote.app.ui.theme.applyWindowTheme
+import com.cannonremote.app.ui.theme.extended
 
 class SettingsActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // 应用固定深色主题：强制状态栏/导航栏图标为浅色（白色）
-        enableEdgeToEdge(
-            statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
-            navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
-        )
+        val app = application as CanonRemoteApp
+        // 窗口背景、系统栏图标明暗按应用主题设置（默认跟随系统，可在设置中切换）
+        applyWindowTheme(app.prefs.themeMode)
         setContent {
-            CanonRemoteTheme {
+            val themeMode by app.prefs.themeModeFlow.collectAsStateWithLifecycle()
+            CanonRemoteTheme(themeMode) {
                 SettingsScreen(
-                    app = application as CanonRemoteApp,
+                    app = app,
                     onBack = { finish() },
                 )
             }
@@ -112,6 +116,27 @@ private fun SettingsScreen(
                 .padding(horizontal = 16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
+            // —— 外观 ——
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("外观", style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.secondary)
+
+                val themeMode by app.prefs.themeModeFlow.collectAsStateWithLifecycle()
+                SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+                    ThemeMode.entries.forEachIndexed { index, mode ->
+                        SegmentedButton(
+                            selected = mode == themeMode,
+                            onClick = {
+                                app.prefs.themeMode = mode
+                                savedTick++
+                            },
+                            shape = SegmentedButtonDefaults.itemShape(index = index, count = ThemeMode.entries.size),
+                            label = { Text(mode.label) },
+                        )
+                    }
+                }
+            }
+
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("拍摄", style = MaterialTheme.typography.titleSmall,
                     color = MaterialTheme.colorScheme.secondary)
@@ -230,7 +255,7 @@ private fun SettingsScreen(
                             if (a11yEnabled.value) "系统无障碍服务：已开启 ✓"
                             else "系统无障碍服务：未开启",
                             style = MaterialTheme.typography.bodySmall,
-                            color = if (a11yEnabled.value) Color(0xFF4ADE80)
+                            color = if (a11yEnabled.value) MaterialTheme.extended.success
                             else MaterialTheme.colorScheme.error,
                         )
                         if (!a11yEnabled.value) {
@@ -266,7 +291,7 @@ private fun SettingsScreen(
                 Text(
                     "已保存 ✓",
                     style = MaterialTheme.typography.bodySmall,
-                    color = Color(0xFF4ADE80),
+                    color = MaterialTheme.extended.success,
                 )
             }
         }
