@@ -46,6 +46,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.LinkAnnotation
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLinkStyles
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.withLink
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.text.input.KeyboardType
@@ -60,6 +66,8 @@ import com.cannonremote.app.mediakey.VolumeKeyAccessibilityService
 import com.cannonremote.app.ui.theme.CanonRemoteTheme
 import com.cannonremote.app.ui.theme.applyWindowTheme
 import com.cannonremote.app.ui.theme.extended
+
+private const val PROJECT_HOME_URL = "https://github.com/luyuhuang/cannon-remote"
 
 class SettingsActivity : ComponentActivity() {
 
@@ -113,7 +121,8 @@ private fun SettingsScreen(
                 .fillMaxSize()
                 .padding(padding)
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp),
+                // 底部多留一些，避免滚到头时末尾内容被屏幕圆角裁掉
+                .padding(start = 16.dp, end = 16.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             // —— 外观 ——
@@ -292,6 +301,32 @@ private fun SettingsScreen(
                     "已保存 ✓",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.extended.success,
+                )
+            }
+
+            // —— 关于 ——
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("关于", style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.secondary)
+
+                Text("项目主页", style = MaterialTheme.typography.bodyLarge)
+
+                val linkColor = MaterialTheme.colorScheme.secondary
+                val linkStyle = SpanStyle(color = linkColor, textDecoration = TextDecoration.Underline)
+                Text(
+                    buildAnnotatedString {
+                        withLink(
+                            LinkAnnotation.Url(
+                                PROJECT_HOME_URL,
+                                // LinkAnnotation 的默认样式是固定蓝色，这里改成跟随主题
+                                TextLinkStyles(
+                                    style = linkStyle,
+                                    pressedStyle = linkStyle.copy(color = linkColor.copy(alpha = 0.7f)),
+                                ),
+                            ),
+                        ) { append(PROJECT_HOME_URL) }
+                    },
+                    style = MaterialTheme.typography.bodySmall,
                 )
             }
         }
