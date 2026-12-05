@@ -19,6 +19,7 @@ import android.util.Log
 import android.os.Looper
 import androidx.core.content.ContextCompat
 import androidx.core.content.IntentCompat
+import com.cannonremote.app.R
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import java.util.ArrayDeque
@@ -115,7 +116,7 @@ class CanonBleManager(private val context: Context) {
                 BluetoothDevice.BOND_NONE -> handler.post {
                     bondingRequested = false
                     if (_state.value is ConnectionState.Connecting && !userRequestedDisconnect) {
-                        fail("系统蓝牙配对未完成，无法连接相机")
+                        fail(context.getString(R.string.err_bond_incomplete))
                     }
                 }
             }
@@ -139,7 +140,7 @@ class CanonBleManager(private val context: Context) {
         override fun onScanFailed(errorCode: Int) {
             _scanning.value = false
             scanListener = null
-            _error.value = "扫描失败 (errorCode=$errorCode)"
+            _error.value = context.getString(R.string.err_scan_failed, errorCode)
         }
     }
 
@@ -151,7 +152,7 @@ class CanonBleManager(private val context: Context) {
                 BluetoothProfile.STATE_CONNECTED -> {
                     gatt = g
                     if (!g.discoverServices()) {
-                        fail("无法启动服务发现")
+                        fail(context.getString(R.string.err_service_discovery_start))
                     }
                 }
 
@@ -172,7 +173,7 @@ class CanonBleManager(private val context: Context) {
                         handler.postDelayed(r, RETRY_DELAY_MS)
                     } else {
                         _state.value = ConnectionState.Disconnected
-                        _error.value = "连接失败或已断开。请唤醒相机（半按快门/点亮屏幕）后，在连接界面重试。"
+                        _error.value = context.getString(R.string.err_wake_camera)
                     }
                 }
             }
@@ -187,13 +188,13 @@ class CanonBleManager(private val context: Context) {
                 Log.d(TAG, "event char properties=0x${Integer.toHexString(it.properties)}")
             }
             if (status != BluetoothGatt.GATT_SUCCESS) {
-                fail("服务发现失败 (status=$status)")
+                fail(context.getString(R.string.err_service_discovery, status))
                 return
             }
             val event = g.findCharacteristic(CanonProtocol.CHARACTERISTIC_EVENT)
             val pairing = g.findCharacteristic(CanonProtocol.CHARACTERISTIC_PAIRING)
             if (event == null || pairing == null) {
-                fail("未找到佳能遥控服务。请确认相机蓝牙功能已设为 Remote 模式。")
+                fail(context.getString(R.string.err_remote_service_missing))
                 return
             }
             // 参考 canoremote/cbremote：每次连接都发送一次配对包；
@@ -231,9 +232,9 @@ class CanonBleManager(private val context: Context) {
             if (status != BluetoothGatt.GATT_SUCCESS) {
                 writeQueue.clear()
                 if (op?.markConnected == true) {
-                    fail("配对写入失败 (status=$status)")
+                    fail(context.getString(R.string.err_pairing_write, status))
                 } else {
-                    _error.value = "指令写入失败 (status=$status)"
+                    _error.value = context.getString(R.string.err_command_write_status, status)
                 }
                 return
             }
@@ -265,7 +266,7 @@ class CanonBleManager(private val context: Context) {
                 gatt = null
                 pendingDevice = null
                 _state.value = ConnectionState.Disconnected
-                _error.value = "缺少蓝牙权限：${e.message}"
+                _error.value = context.getString(R.string.err_bt_permission, e.message)
             }
         }
     }
@@ -288,7 +289,7 @@ class CanonBleManager(private val context: Context) {
             gatt = device.connectGatt(context, false, gattCallback, BluetoothDevice.TRANSPORT_LE)
         } catch (e: SecurityException) {
             _state.value = ConnectionState.Disconnected
-            _error.value = "缺少蓝牙权限：${e.message}"
+            _error.value = context.getString(R.string.err_bt_permission, e.message)
         }
     }
 
@@ -313,7 +314,7 @@ class CanonBleManager(private val context: Context) {
     private fun requestBond() {
         val device = pendingDevice
         if (device == null) {
-            fail("相机要求加密连接，但设备信息缺失")
+            fail(context.getString(R.string.err_bond_missing_device))
             return
         }
         val bonded = runCatching { device.bondState }
@@ -332,11 +333,11 @@ class CanonBleManager(private val context: Context) {
         }
         if (bondingRequested) return
         bondingRequested = true
-        _hint.value = "相机要求加密连接：请在手机弹出的“蓝牙配对请求”中确认"
+        _hint.value = context.getString(R.string.hint_bond_confirm)
         Log.d(TAG, "requestBond createBond device=${device.address}")
         runCatching { device.createBond() }.onFailure {
             bondingRequested = false
-            fail("发起系统配对失败：${it.message}")
+            fail(context.getString(R.string.err_bond_start, it.message))
         }
     }
 
@@ -371,7 +372,7 @@ class CanonBleManager(private val context: Context) {
         val characteristic =
             g.findCharacteristic(op.target) ?: run {
                 writeQueue.clear()
-                fail("找不到目标特征 (${op.target})")
+                fail(context.getString(R.string.err_characteristic_missing, op.target))
                 return
             }
         currentOp = op
@@ -396,7 +397,7 @@ class CanonBleManager(private val context: Context) {
         if (!ok) {
             currentOp = null
             writeQueue.clear()
-            fail("指令写入失败")
+            fail(context.getString(R.string.err_command_write))
         }
     }
 
@@ -406,7 +407,7 @@ class CanonBleManager(private val context: Context) {
     fun startScan(onFound: (ScanResult) -> Unit): Boolean {
         if (_scanning.value) stopScan()
         val scanner = adapter?.bluetoothLeScanner ?: run {
-            _error.value = "蓝牙不可用"
+            _error.value = context.getString(R.string.err_bt_unavailable)
             return false
         }
         scanListener = onFound
@@ -416,7 +417,7 @@ class CanonBleManager(private val context: Context) {
             true
         } catch (e: SecurityException) {
             scanListener = null
-            _error.value = "缺少蓝牙权限：${e.message}"
+            _error.value = context.getString(R.string.err_bt_permission, e.message)
             false
         }
     }

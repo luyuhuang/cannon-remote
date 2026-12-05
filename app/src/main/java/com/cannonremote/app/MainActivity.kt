@@ -7,7 +7,6 @@ import android.os.Build
 import android.os.Bundle
 import android.view.HapticFeedbackConstants
 import android.view.KeyEvent
-import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -69,6 +68,7 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
@@ -82,11 +82,12 @@ import com.cannonremote.app.data.VolumeKeyAction
 import com.cannonremote.app.shooting.DelayedState
 import com.cannonremote.app.shooting.IntervalState
 import com.cannonremote.app.ui.BlePermissions
+import com.cannonremote.app.ui.LocalizedActivity
 import com.cannonremote.app.ui.theme.CanonRemoteTheme
 import com.cannonremote.app.ui.theme.applyWindowTheme
 import com.cannonremote.app.ui.theme.extended
 
-class MainActivity : ComponentActivity() {
+class MainActivity : LocalizedActivity() {
 
     private val permissionLauncher =
         registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { granted ->
@@ -232,19 +233,19 @@ fun MainScreen(
     Scaffold(
         topBar = {
             CenterAlignedTopAppBar(
-                title = { Text("佳能遥控") },
+                title = { Text(stringResource(R.string.app_name)) },
                 navigationIcon = {
                     IconButton(onClick = openDevices) {
                         Icon(
                             Icons.Filled.PhotoCamera,
-                            contentDescription = "连接相机",
+                            contentDescription = stringResource(R.string.connect_camera),
                             tint = MaterialTheme.colorScheme.secondary,
                         )
                     }
                 },
                 actions = {
                     IconButton(onClick = openSettings) {
-                        Icon(Icons.Filled.Settings, contentDescription = "设置")
+                        Icon(Icons.Filled.Settings, contentDescription = stringResource(R.string.nav_settings))
                     }
                 },
                 colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
@@ -284,12 +285,7 @@ private fun HintCard() {
         ),
     ) {
         Text(
-            "使用说明\n" +
-                "① 相机菜单：选择“连接至无线遥控器” → “添加要连接的设备”，即可进入配对模式\n" +
-                "② 应用内点击“扫描设备”，选择列表中的佳能相机即可配对连接\n" +
-                "③ 连接失败请先唤醒相机（半按快门或点亮屏幕）再重试\n" +
-                "④ 快门与 AF 支持按住：按住期间发送“按下”，松开发送“松开”\n" +
-                "⑤ 音量键可在设置中映射为快门 / 对焦 / 延时拍摄 / 间隔拍摄",
+            stringResource(R.string.hint_usage),
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(16.dp),
@@ -326,7 +322,10 @@ private fun ConnectionCard(state: ConnectionState, error: String?, hint: String?
                     )
                     Spacer(Modifier.width(12.dp))
                     Text(
-                        "已连接 · ${state.deviceName ?: "相机"}",
+                        stringResource(
+                            R.string.status_connected,
+                            state.deviceName ?: stringResource(R.string.device_generic),
+                        ),
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.extended.success,
                     )
@@ -339,7 +338,10 @@ private fun ConnectionCard(state: ConnectionState, error: String?, hint: String?
                     )
                     Spacer(Modifier.width(12.dp))
                     Text(
-                        "正在连接 ${state.deviceName ?: "相机"}…",
+                        stringResource(
+                            R.string.status_connecting,
+                            state.deviceName ?: stringResource(R.string.device_generic),
+                        ),
                         style = MaterialTheme.typography.bodyLarge,
                     )
                 }
@@ -353,7 +355,7 @@ private fun ConnectionCard(state: ConnectionState, error: String?, hint: String?
                     )
                     Spacer(Modifier.width(12.dp))
                     Text(
-                        "未连接 · 点击左上角相机图标连接",
+                        stringResource(R.string.status_disconnected),
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -413,7 +415,7 @@ private fun ControlsRow(state: ConnectionState, shooting: com.cannonremote.app.s
         ) {
             Icon(
                 painter = painterResource(R.drawable.ic_shutter),
-                contentDescription = "快门",
+                contentDescription = stringResource(R.string.cd_shutter),
                 modifier = Modifier.size(112.dp),
                 tint = if (connected) MaterialTheme.colorScheme.primary else MaterialTheme.extended.inactive,
             )
@@ -511,7 +513,7 @@ private fun DelayedCard(
                     modifier = Modifier.size(20.dp),
                 )
                 Spacer(Modifier.width(8.dp))
-                Text("延时拍摄", style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.delayed_title), style = MaterialTheme.typography.titleMedium)
             }
 
             if (state.running) {
@@ -526,9 +528,9 @@ private fun DelayedCard(
                         color = MaterialTheme.colorScheme.tertiary,
                         textAlign = TextAlign.Center,
                     )
-                    Text("秒后拍摄一张", style = MaterialTheme.typography.bodyMedium)
+                    Text(stringResource(R.string.delayed_seconds_left), style = MaterialTheme.typography.bodyMedium)
                     OutlinedButton(onClick = { shooting.cancelDelayedShot() }) {
-                        Text("取消")
+                        Text(stringResource(R.string.cancel))
                     }
                 }
             } else {
@@ -542,7 +544,7 @@ private fun DelayedCard(
                             filtered.toIntOrNull()?.takeIf { it > 0 }?.let { prefs.delaySeconds = it }
                         },
                         modifier = Modifier.width(120.dp),
-                        label = { Text("延时(秒)") },
+                        label = { Text(stringResource(R.string.delayed_seconds_label)) },
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         enabled = true,
@@ -560,12 +562,12 @@ private fun DelayedCard(
                             contentColor = MaterialTheme.colorScheme.onTertiary,
                         ),
                     ) {
-                        Text("开始")
+                        Text(stringResource(R.string.start))
                     }
                 }
                 if (!connected) {
                     Text(
-                        "连接相机后可用",
+                        stringResource(R.string.requires_connection),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -607,7 +609,7 @@ private fun IntervalCard(
                     modifier = Modifier.size(20.dp),
                 )
                 Spacer(Modifier.width(8.dp))
-                Text("间隔拍摄", style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.interval_title), style = MaterialTheme.typography.titleMedium)
             }
 
             if (state.running) {
@@ -620,11 +622,11 @@ private fun IntervalCard(
                         horizontalArrangement = Arrangement.SpaceBetween,
                     ) {
                         Text(
-                            "第 ${state.shotsDone} / ${state.shotsTotal} 张",
+                            stringResource(R.string.interval_progress, state.shotsDone, state.shotsTotal),
                             style = MaterialTheme.typography.bodyLarge,
                         )
                         Text(
-                            "下一张 ${state.secondsToNext}s",
+                            stringResource(R.string.interval_next, state.secondsToNext),
                             style = MaterialTheme.typography.bodyLarge,
                             color = MaterialTheme.colorScheme.tertiary,
                         )
@@ -639,7 +641,7 @@ private fun IntervalCard(
                         onClick = { shooting.stopIntervalShooting() },
                         colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
                     ) {
-                        Text("停止")
+                        Text(stringResource(R.string.stop))
                     }
                 }
             } else {
@@ -652,7 +654,7 @@ private fun IntervalCard(
                             filtered.toIntOrNull()?.takeIf { it > 0 }?.let { prefs.intervalSeconds = it }
                         },
                         modifier = Modifier.weight(1f),
-                        label = { Text("间隔(秒)") },
+                        label = { Text(stringResource(R.string.interval_seconds_label)) },
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     )
@@ -665,7 +667,7 @@ private fun IntervalCard(
                             filtered.toIntOrNull()?.takeIf { it > 0 }?.let { prefs.intervalShots = it }
                         },
                         modifier = Modifier.weight(1f),
-                        label = { Text("张数") },
+                        label = { Text(stringResource(R.string.interval_shots_label)) },
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     )
@@ -682,11 +684,11 @@ private fun IntervalCard(
                         (shotsText.toIntOrNull() ?: 0) > 0,
                     modifier = Modifier.fillMaxWidth(),
                 ) {
-                    Text("开始间隔拍摄")
+                    Text(stringResource(R.string.start_interval))
                 }
                 if (!connected) {
                     Text(
-                        "连接相机后可用",
+                        stringResource(R.string.requires_connection),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )

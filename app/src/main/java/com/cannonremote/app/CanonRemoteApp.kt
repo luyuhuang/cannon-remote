@@ -2,11 +2,18 @@ package com.cannonremote.app
 
 import android.app.Application
 import android.bluetooth.BluetoothDevice
+import android.content.Context
 import com.cannonremote.app.ble.CanonBleManager
+import com.cannonremote.app.data.AppLanguage
 import com.cannonremote.app.data.AppPrefs
 import com.cannonremote.app.shooting.ShootingController
 
 class CanonRemoteApp : Application() {
+
+    override fun attachBaseContext(base: Context) {
+        // 应用上下文按应用内语言设置包装：蓝牙管理器的错误/提示文案随之解析
+        super.attachBaseContext(AppLanguage.wrap(base))
+    }
 
     lateinit var prefs: AppPrefs
         private set

@@ -3,7 +3,6 @@ package com.cannonremote.app
 import android.content.Intent
 import android.os.Bundle
 import android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS
-import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -30,9 +29,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
@@ -54,22 +50,25 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.withLink
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.cannonremote.app.data.AppLanguage
 import com.cannonremote.app.data.AppPrefs
 import com.cannonremote.app.data.ThemeMode
 import com.cannonremote.app.data.VolumeKeyAction
 import com.cannonremote.app.mediakey.VolumeKeyAccessibilityService
+import com.cannonremote.app.ui.LocalizedActivity
 import com.cannonremote.app.ui.theme.CanonRemoteTheme
 import com.cannonremote.app.ui.theme.applyWindowTheme
 import com.cannonremote.app.ui.theme.extended
 
 private const val PROJECT_HOME_URL = "https://github.com/luyuhuang/cannon-remote"
 
-class SettingsActivity : ComponentActivity() {
+class SettingsActivity : LocalizedActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -82,6 +81,7 @@ class SettingsActivity : ComponentActivity() {
                 SettingsScreen(
                     app = app,
                     onBack = { finish() },
+                    onChangeLanguage = { recreate() },
                 )
             }
         }
@@ -93,6 +93,7 @@ class SettingsActivity : ComponentActivity() {
 private fun SettingsScreen(
     app: CanonRemoteApp,
     onBack: () -> Unit,
+    onChangeLanguage: () -> Unit,
 ) {
     var holdMsText by remember { mutableStateOf(app.prefs.shutterHoldMs.toString()) }
     var savedTick by remember { mutableIntStateOf(0) }
@@ -103,10 +104,10 @@ private fun SettingsScreen(
     Scaffold(
         topBar = {
             CenterAlignedTopAppBar(
-                title = { Text("设置") },
+                title = { Text(stringResource(R.string.settings_title)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "返回")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.nav_back))
                     }
                 },
                 colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
@@ -127,27 +128,42 @@ private fun SettingsScreen(
         ) {
             // —— 外观 ——
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("外观", style = MaterialTheme.typography.titleSmall,
+                Text(stringResource(R.string.section_appearance), style = MaterialTheme.typography.titleSmall,
                     color = MaterialTheme.colorScheme.secondary)
 
                 val themeMode by app.prefs.themeModeFlow.collectAsStateWithLifecycle()
-                SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-                    ThemeMode.entries.forEachIndexed { index, mode ->
-                        SegmentedButton(
-                            selected = mode == themeMode,
-                            onClick = {
-                                app.prefs.themeMode = mode
-                                savedTick++
-                            },
-                            shape = SegmentedButtonDefaults.itemShape(index = index, count = ThemeMode.entries.size),
-                            label = { Text(mode.label) },
-                        )
-                    }
-                }
+                DropdownSettingRow(
+                    label = stringResource(R.string.theme_label),
+                    selected = themeMode,
+                    options = ThemeMode.entries.toList(),
+                    optionLabelRes = { it.labelRes },
+                    onSelect = {
+                        app.prefs.themeMode = it
+                        savedTick++
+                    },
+                )
+            }
+
+            // —— 语言 ——
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(stringResource(R.string.section_language), style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.secondary)
+
+                DropdownSettingRow(
+                    label = stringResource(R.string.section_language),
+                    selected = AppLanguage.read(app),
+                    options = AppLanguage.entries.toList(),
+                    optionLabelRes = { it.labelRes },
+                    onSelect = { language ->
+                        AppLanguage.save(app, language)
+                        // 语言切换依赖重建界面重新解析资源，保存后立即重建
+                        onChangeLanguage()
+                    },
+                )
             }
 
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("拍摄", style = MaterialTheme.typography.titleSmall,
+                Text(stringResource(R.string.section_shooting), style = MaterialTheme.typography.titleSmall,
                     color = MaterialTheme.colorScheme.secondary)
 
                 OutlinedTextField(
@@ -162,14 +178,17 @@ private fun SettingsScreen(
                         }
                     },
                     modifier = Modifier.fillMaxWidth(),
-                    label = { Text("快门按下→松开间隔 (毫秒)") },
+                    label = { Text(stringResource(R.string.shutter_hold_label)) },
                     supportingText = {
                         Text(
                             if (valid || holdMsText.isBlank()) {
-                                "“拍一张”时按下与松开快门指令的间隔。一般 100–300ms，默认 " +
-                                    "${AppPrefs.DEFAULT_SHUTTER_HOLD_MS}ms"
+                                stringResource(R.string.shutter_hold_hint, AppPrefs.DEFAULT_SHUTTER_HOLD_MS)
                             } else {
-                                "请输入 ${AppPrefs.MIN_SHUTTER_HOLD_MS}–${AppPrefs.MAX_SHUTTER_HOLD_MS} 之间的数字"
+                                stringResource(
+                                    R.string.shutter_hold_error,
+                                    AppPrefs.MIN_SHUTTER_HOLD_MS,
+                                    AppPrefs.MAX_SHUTTER_HOLD_MS,
+                                )
                             },
                             color = if (valid || holdMsText.isBlank()) MaterialTheme.colorScheme.onSurfaceVariant
                             else MaterialTheme.colorScheme.error,
@@ -195,28 +214,31 @@ private fun SettingsScreen(
             }
 
             Text(
-                "说明：间隔值过小可能造成相机来不及响应，过大则影响连拍速度。" +
-                    "如遇到漏拍，可适当增大该值。",
+                stringResource(R.string.shutter_hold_note),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
 
             // —— 音量键映射 ——
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("音量键", style = MaterialTheme.typography.titleSmall,
+                Text(stringResource(R.string.section_volume_keys), style = MaterialTheme.typography.titleSmall,
                     color = MaterialTheme.colorScheme.secondary)
 
-                VolumeKeySettingRow(
-                    label = "音量+ 键",
+                DropdownSettingRow(
+                    label = stringResource(R.string.volume_up_key),
                     selected = app.prefs.volumeUpAction,
+                    options = VolumeKeyAction.entries.toList(),
+                    optionLabelRes = { it.labelRes },
                     onSelect = {
                         app.prefs.volumeUpAction = it
                         savedTick++
                     },
                 )
-                VolumeKeySettingRow(
-                    label = "音量- 键",
+                DropdownSettingRow(
+                    label = stringResource(R.string.volume_down_key),
                     selected = app.prefs.volumeDownAction,
+                    options = VolumeKeyAction.entries.toList(),
+                    optionLabelRes = { it.labelRes },
                     onSelect = {
                         app.prefs.volumeDownAction = it
                         savedTick++
@@ -227,9 +249,9 @@ private fun SettingsScreen(
                 var screenOffKeys by remember { mutableStateOf(app.prefs.screenOffVolumeKeys) }
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(modifier = Modifier.weight(1f)) {
-                        Text("熄屏时音量键仍可用", style = MaterialTheme.typography.bodyLarge)
+                        Text(stringResource(R.string.screen_off_keys), style = MaterialTheme.typography.bodyLarge)
                         Text(
-                            "需开启下方系统无障碍服务，相机已连接后生效。",
+                            stringResource(R.string.screen_off_keys_hint),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -261,16 +283,15 @@ private fun SettingsScreen(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            if (a11yEnabled.value) "系统无障碍服务：已开启 ✓"
-                            else "系统无障碍服务：未开启",
+                            if (a11yEnabled.value) stringResource(R.string.a11y_on)
+                            else stringResource(R.string.a11y_off),
                             style = MaterialTheme.typography.bodySmall,
                             color = if (a11yEnabled.value) MaterialTheme.extended.success
                             else MaterialTheme.colorScheme.error,
                         )
                         if (!a11yEnabled.value) {
                             Text(
-                                "拦截音量键必须开启该服务，" +
-                                    "开启后音量键才会在应用外的界面生效",
+                                stringResource(R.string.a11y_needed),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -282,7 +303,7 @@ private fun SettingsScreen(
                                 context.startActivity(Intent(ACTION_ACCESSIBILITY_SETTINGS))
                             }
                         }) {
-                            Text("去开启")
+                            Text(stringResource(R.string.a11y_go_enable))
                         }
                     }
                 }
@@ -298,7 +319,7 @@ private fun SettingsScreen(
             }
             if (showSaved.value) {
                 Text(
-                    "已保存 ✓",
+                    stringResource(R.string.saved),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.extended.success,
                 )
@@ -306,10 +327,10 @@ private fun SettingsScreen(
 
             // —— 关于 ——
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("关于", style = MaterialTheme.typography.titleSmall,
+                Text(stringResource(R.string.section_about), style = MaterialTheme.typography.titleSmall,
                     color = MaterialTheme.colorScheme.secondary)
 
-                Text("项目主页", style = MaterialTheme.typography.bodyLarge)
+                Text(stringResource(R.string.project_homepage), style = MaterialTheme.typography.bodyLarge)
 
                 val linkColor = MaterialTheme.colorScheme.secondary
                 val linkStyle = SpanStyle(color = linkColor, textDecoration = TextDecoration.Underline)
@@ -328,6 +349,12 @@ private fun SettingsScreen(
                     },
                     style = MaterialTheme.typography.bodySmall,
                 )
+
+                Text(
+                    stringResource(R.string.ai_note),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
         }
     }
@@ -335,10 +362,12 @@ private fun SettingsScreen(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun VolumeKeySettingRow(
+private fun <T> DropdownSettingRow(
     label: String,
-    selected: VolumeKeyAction,
-    onSelect: (VolumeKeyAction) -> Unit,
+    selected: T,
+    options: List<T>,
+    optionLabelRes: (T) -> Int,
+    onSelect: (T) -> Unit,
 ) {
     var expanded by remember { mutableStateOf(false) }
     ExposedDropdownMenuBox(
@@ -346,7 +375,7 @@ private fun VolumeKeySettingRow(
         onExpandedChange = { expanded = it },
     ) {
         OutlinedTextField(
-            value = selected.label,
+            value = stringResource(optionLabelRes(selected)),
             onValueChange = {},
             readOnly = true,
             label = { Text(label) },
@@ -359,11 +388,11 @@ private fun VolumeKeySettingRow(
             expanded = expanded,
             onDismissRequest = { expanded = false },
         ) {
-            VolumeKeyAction.entries.forEach { action ->
+            options.forEach { option ->
                 DropdownMenuItem(
-                    text = { Text(action.label) },
+                    text = { Text(stringResource(optionLabelRes(option))) },
                     onClick = {
-                        onSelect(action)
+                        onSelect(option)
                         expanded = false
                     },
                 )

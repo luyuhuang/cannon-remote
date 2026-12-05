@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 默认资源 = 英文；values-zh = 简体中文；本文件 = 繁体中文（脚本限定，适用所有繁体地区） -->
+
+    <!-- 应用名与顶栏标题 -->
+    <string name="app_name">佳能遙控</string>
+
+    <!-- 通用 -->
+    <string name="nav_back">返回</string>
+    <string name="connect_camera">連接相機</string>
+    <string name="nav_settings">設定</string>
+    <string name="cancel">取消</string>
+    <string name="start">開始</string>
+    <string name="stop">停止</string>
+    <string name="saved">已儲存 ✓</string>
+    <string name="device_generic">相機</string>
+    <string name="canon_chip">佳能</string>
+    <string name="cd_shutter">快門</string>
+    <string name="requires_connection">連接相機後可用</string>
+
+    <!-- 主界面：连接状态 -->
+    <string name="status_connected">已連接 · %1$s</string>
+    <string name="status_connecting">正在連接 %1$s…</string>
+    <string name="status_disconnected">未連接 · 點擊左上角相機圖示連接</string>
+    <string name="hint_usage">使用說明\n① 相機選單：選擇「連接至無線遙控器」→「新增要連接的裝置」，即可進入配對模式\n② 在應用程式內點擊「掃描裝置」，選擇清單中的佳能相機即可配對連接\n③ 連接失敗請先喚醒相機（半按快門或點亮螢幕）再重試\n④ 快門與 AF 支援按住：按住期間發送「按下」，鬆開發送「鬆開」\n⑤ 音量鍵可在設定中映射為快門 / 對焦 / 延時拍攝 / 間隔拍攝</string>
+
+    <!-- 延时拍摄 / 间隔拍摄 -->
+    <string name="delayed_title">延時拍攝</string>
+    <string name="delayed_seconds_label">延時(秒)</string>
+    <string name="delayed_seconds_left">秒後拍攝一張</string>
+    <string name="interval_title">間隔拍攝</string>
+    <string name="interval_seconds_label">間隔(秒)</string>
+    <string name="interval_shots_label">張數</string>
+    <string name="interval_progress">第 %1$d / %2$d 張</string>
+    <string name="interval_next">下一張 %1$ds</string>
+    <string name="start_interval">開始間隔拍攝</string>
+
+    <!-- 连接相机 -->
+    <string name="bt_off">藍牙未開啟</string>
+    <string name="bt_turn_on">開啟藍牙</string>
+    <string name="scan_start">掃描裝置</string>
+    <string name="scan_stop">停止掃描</string>
+    <string name="scanning_in_progress">正在搜尋…</string>
+    <string name="device_current">目前裝置</string>
+    <string name="device_none">未設定。掃描並點擊清單中的相機即可配對並記住。</string>
+    <string name="device_pairing_hint">提示：首次配對時，請在相機選單中選擇「連接至無線遙控器」→「新增要連接的裝置」，進入配對模式後點擊下方清單中的相機。已配對的相機可直接點擊連接。</string>
+    <string name="reconnect">重新連接</string>
+    <string name="disconnect">中斷連接</string>
+    <string name="forget_device">忘記裝置</string>
+
+    <!-- 设置 -->
+    <string name="settings_title">設定</string>
+    <string name="section_appearance">外觀</string>
+    <string name="theme_label">主題</string>
+    <string name="theme_system">跟隨系統</string>
+    <string name="theme_light">淺色</string>
+    <string name="theme_dark">深色</string>
+    <string name="section_language">語言</string>
+    <string name="language_system">跟隨系統</string>
+    <string name="language_chinese">简体中文</string>
+    <string name="language_traditional_chinese">繁體中文</string>
+    <string name="language_english">English</string>
+    <string name="section_shooting">拍攝</string>
+    <string name="shutter_hold_label">快門按下→鬆開間隔 (毫秒)</string>
+    <string name="shutter_hold_hint">「拍一張」時按下與鬆開快門指令的間隔。一般 100–300ms，預設 %1$dms</string>
+    <string name="shutter_hold_error">請輸入 %1$d–%2$d 之間的數字</string>
+    <string name="shutter_hold_note">說明：間隔值過小可能造成相機來不及反應，過大則影響連拍速度。如遇到漏拍，可適當調大此值。</string>
+    <string name="section_volume_keys">音量鍵</string>
+    <string name="volume_up_key">音量+ 鍵</string>
+    <string name="volume_down_key">音量- 鍵</string>
+    <string name="screen_off_keys">螢幕關閉時音量鍵仍可用</string>
+    <string name="screen_off_keys_hint">需開啟下方系統無障礙服務，相機已連接後生效。</string>
+    <string name="a11y_on">系統無障礙服務：已開啟 ✓</string>
+    <string name="a11y_off">系統無障礙服務：未開啟</string>
+    <string name="a11y_needed">攔截音量鍵必須開啟該服務，開啟後音量鍵才會在應用程式以外的介面生效</string>
+    <string name="a11y_go_enable">前往開啟</string>
+    <string name="section_about">關於</string>
+    <string name="project_homepage">專案主頁</string>
+    <string name="ai_note">本軟體完全由 AI 生成</string>
+
+    <!-- 音量键动作（设置下拉与音量键提示共用） -->
+    <string name="action_none">無</string>
+    <string name="action_shutter">快門</string>
+    <string name="action_focus">對焦</string>
+    <string name="action_delayed">延時拍攝</string>
+    <string name="action_interval">間隔拍攝</string>
+
+    <!-- 蓝牙错误与流程提示 -->
+    <string name="err_bt_unavailable">藍牙不可用</string>
+    <string name="err_bt_permission">缺少藍牙權限：%1$s</string>
+    <string name="err_scan_failed">掃描失敗 (errorCode=%1$d)</string>
+    <string name="err_service_discovery_start">無法啟動服務探索</string>
+    <string name="err_service_discovery">服務探索失敗 (status=%1$d)</string>
+    <string name="err_remote_service_missing">找不到佳能遙控服務。請確認相機藍牙功能已設為 Remote 模式。</string>
+    <string name="err_wake_camera">連接失敗或已斷開。請喚醒相機（半按快門/點亮螢幕）後，在連接介面重試。</string>
+    <string name="err_bond_incomplete">系統藍牙配對未完成，無法連接相機</string>
+    <string name="err_bond_missing_device">相機要求加密連接，但裝置資訊缺失</string>
+    <string name="err_bond_start">發起系統配對失敗：%1$s</string>
+    <string name="hint_bond_confirm">相機要求加密連接：請在手機彈出的「藍牙配對請求」中確認</string>
+    <string name="err_pairing_write">配對寫入失敗 (status=%1$d)</string>
+    <string name="err_command_write">指令寫入失敗</string>
+    <string name="err_command_write_status">指令寫入失敗 (status=%1$d)</string>
+    <string name="err_characteristic_missing">找不到目標特徵 (%1$s)</string>
+
+    <!-- 拍摄通知 -->
+    <string name="notif_channel_name">拍攝進度</string>
+    <string name="notif_channel_desc">延時/間隔拍攝的常駐進度通知</string>
+    <string name="notif_title">佳能遙控 · 拍攝中</string>
+    <string name="notif_preparing">正在準備拍攝…</string>
+    <string name="notif_delayed_progress">延時拍攝 · %1$d 秒後拍攝</string>
+    <string name="notif_interval_progress">間隔拍攝 · 第 %1$d/%2$d 張</string>
+    <string name="notif_next_in"> · 下一張 %1$ds</string>
+
+    <!-- 熄屏音量键提示 -->
+    <string name="vk_feedback_prefix">音量鍵 → %1$s</string>
+    <string name="vk_interval_started">間隔拍攝：開始</string>
+    <string name="vk_interval_stopped">間隔拍攝：停止</string>
+
+    <!-- 系统设置中的无障碍服务（跟随系统语言） -->
+    <string name="volume_key_a11y_service_label">佳能遙控 · 音量鍵遙控</string>
+    <string name="volume_key_a11y_description">開啟後，在「螢幕關閉時音量鍵仍可用」開啟且相機已連接時，本服務會攔截音量鍵並轉發為快門/對焦/延時/間隔拍攝等遙控功能；功能關閉時音量鍵保持原樣。</string>
+</resources>

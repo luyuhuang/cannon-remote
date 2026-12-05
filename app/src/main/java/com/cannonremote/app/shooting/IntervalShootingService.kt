@@ -5,6 +5,7 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
+import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.os.Build
@@ -14,6 +15,7 @@ import androidx.core.app.ServiceCompat
 import com.cannonremote.app.CanonRemoteApp
 import com.cannonremote.app.MainActivity
 import com.cannonremote.app.R
+import com.cannonremote.app.data.AppLanguage
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -32,6 +34,11 @@ class IntervalShootingService : Service() {
     private val app: CanonRemoteApp get() = application as CanonRemoteApp
 
     override fun onBind(intent: Intent?): IBinder? = null
+
+    override fun attachBaseContext(base: Context) {
+        // 通知文案按应用内语言设置解析（服务上下文不随 Activity 重建）
+        super.attachBaseContext(AppLanguage.wrap(base))
+    }
 
     override fun onCreate() {
         super.onCreate()
@@ -52,10 +59,16 @@ class IntervalShootingService : Service() {
                     when {
                         interval.running -> {
                             val next =
-                                if (interval.secondsToNext > 0) " · 下一张 ${interval.secondsToNext}s" else ""
+                                if (interval.secondsToNext > 0) {
+                                    getString(R.string.notif_next_in, interval.secondsToNext)
+                                } else ""
                             updateNotification(
                                 buildNotification(
-                                    "间隔拍摄 · 第 ${interval.shotsDone}/${interval.shotsTotal} 张$next",
+                                    getString(
+                                        R.string.notif_interval_progress,
+                                        interval.shotsDone,
+                                        interval.shotsTotal,
+                                    ) + next,
                                     interval,
                                 )
                             )
@@ -63,7 +76,10 @@ class IntervalShootingService : Service() {
 
                         delayed.running -> {
                             updateNotification(
-                                buildNotification("延时拍摄 · ${delayed.remainingSeconds} 秒后拍摄", null)
+                                buildNotification(
+                                    getString(R.string.notif_delayed_progress, delayed.remainingSeconds),
+                                    null,
+                                )
                             )
                         }
 
@@ -102,8 +118,8 @@ class IntervalShootingService : Service() {
         )
         val builder = NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_shutter)
-            .setContentTitle("佳能遥控 · 拍摄中")
-            .setContentText(text ?: "正在准备拍摄…")
+            .setContentTitle(getString(R.string.notif_title))
+            .setContentText(text ?: getString(R.string.notif_preparing))
             .setContentIntent(contentIntent)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
@@ -122,12 +138,12 @@ class IntervalShootingService : Service() {
     private fun createNotificationChannel() {
         val channel = NotificationChannel(
             CHANNEL_ID,
-            "拍摄进度",
+            getString(R.string.notif_channel_name),
             // 用 DEFAULT 保证各 ROM 都会渲染操作按钮；同时关闭声音保持静默。
             // 注意：系统不更新已存在渠道的重要性，故改设置时需更换渠道 ID。
             NotificationManager.IMPORTANCE_DEFAULT,
         ).apply {
-            description = "延时/间隔拍摄的常驻进度通知"
+            description = getString(R.string.notif_channel_desc)
             setSound(null, null)
             enableVibration(false)
         }

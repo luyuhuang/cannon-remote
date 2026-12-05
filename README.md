@@ -1,5 +1,7 @@
 # 佳能蓝牙遥控 (CanonRemote)
 
+简体中文 | [English](README.en.md)
+
 > 本软件完全由 AI 生成
 
 一个 Android 应用，通过蓝牙低功耗 (BLE) 模拟佳能 **BR-E1** 遥控器，遥控佳能相机对焦、拍照、延时拍摄和间隔拍摄（延时摄影）。
@@ -50,8 +52,7 @@ PowerShot G7 X Mark III、G5 X Mark II 等（原作者在 EOS 200D 上实测通�
 
 1. 相机菜单：选择 **连接至无线遥控器** → **添加要连接的设备**，即可进入配对模式
 2. 在应用连接界面点击 **扫描设备**，选择列表中的佳能相机即可配对连接
-3. 相机驱动模式设为 **自拍/遥控**（Q 键 → Drive mode）；视频模式请在菜单开启“遥控”
-4. 相机息屏后 BLE 会休眠：如果连接失败或中断，先唤醒相机（半按快门/点亮屏幕）再重试
+3. 相机息屏后 BLE 会休眠：如果连接失败或中断，先唤醒相机（半按快门/点亮屏幕）再重试
 
 ## 构建与安装
 
@@ -71,7 +72,7 @@ app/src/main/java/com/cannonremote/app/
 ├── CanonRemoteApp.kt            # Application：持有 BLE 管理器、偏好、拍摄调度器
 ├── MainActivity.kt              # 主界面：连接状态、AF/快门、延时、间隔拍摄
 ├── DeviceActivity.kt            # 连接界面：扫描、配对、记住/忘记设备
-├── SettingsActivity.kt          # 设置：快门按下→松开间隔
+├── SettingsActivity.kt          # 设置：主题、语言、快门按下→松开间隔、音量键映射
 ├── ble/
 │   ├── CanonProtocol.kt         # BR-E1 协议常量与指令字节
 │   └── CanonBleManager.kt       # 扫描/连接/配对/串行写队列/自动重连
@@ -79,7 +80,7 @@ app/src/main/java/com/cannonremote/app/
 ├── shooting/
 │   ├── ShootingController.kt    # 延时单拍与间隔拍摄调度
 │   └── IntervalShootingService.kt # 拍摄前台服务：后台保活 + 进度通知
-└── ui/                          # 权限工具、主题
+└── ui/                          # 权限工具、主题、多语言基类
 ```
 
 ## 后台运行说明

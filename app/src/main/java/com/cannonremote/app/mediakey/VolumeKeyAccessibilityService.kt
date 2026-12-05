@@ -8,7 +8,9 @@ import android.util.Log
 import android.view.KeyEvent
 import android.widget.Toast
 import com.cannonremote.app.CanonRemoteApp
+import com.cannonremote.app.R
 import com.cannonremote.app.ble.ConnectionState
+import com.cannonremote.app.data.AppLanguage
 import com.cannonremote.app.data.VolumeKeyAction
 
 /**
@@ -22,6 +24,11 @@ import com.cannonremote.app.data.VolumeKeyAction
  * 开关与连接状态共同决定；未生效的按键一律放行，保持系统音量功能。
  */
 class VolumeKeyAccessibilityService : AccessibilityService() {
+
+    override fun attachBaseContext(base: Context) {
+        // Toast 等提示文案按应用内语言设置解析（服务上下文不随 Activity 重建）
+        super.attachBaseContext(AppLanguage.wrap(base))
+    }
 
     override fun onServiceConnected() {
         super.onServiceConnected()
@@ -61,19 +68,19 @@ class VolumeKeyAccessibilityService : AccessibilityService() {
                     VolumeKeyAction.FOCUS -> shooting.pressFocus()
                     VolumeKeyAction.DELAYED -> {
                         shooting.startDelayedShot(app.prefs.delaySeconds)
-                        feedback("延时拍摄")
+                        feedback(getString(R.string.action_delayed))
                     }
                     VolumeKeyAction.INTERVAL -> {
                         val running = shooting.intervalState.value.running
                         if (running) {
                             shooting.stopIntervalShooting()
-                            feedback("间隔拍摄：停止")
+                            feedback(getString(R.string.vk_interval_stopped))
                         } else {
                             shooting.startIntervalShooting(
                                 app.prefs.intervalSeconds,
                                 app.prefs.intervalShots,
                             )
-                            feedback("间隔拍摄：开始")
+                            feedback(getString(R.string.vk_interval_started))
                         }
                     }
                     VolumeKeyAction.NONE -> Unit
@@ -98,7 +105,8 @@ class VolumeKeyAccessibilityService : AccessibilityService() {
 
     private fun feedback(text: String) {
         runCatching {
-            Toast.makeText(applicationContext, "音量键 → $text", Toast.LENGTH_SHORT).show()
+            // 文案已按服务上下文本地化，Toast 只需要携带包名的 context
+            Toast.makeText(this, getString(R.string.vk_feedback_prefix, text), Toast.LENGTH_SHORT).show()
         }
     }
 

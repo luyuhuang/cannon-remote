@@ -1,7 +1,6 @@
 package com.cannonremote.app
 
 import android.os.Bundle
-import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -52,6 +51,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -59,6 +59,7 @@ import com.cannonremote.app.ble.ConnectionState
 import com.cannonremote.app.ble.isCanonDevice
 import com.cannonremote.app.data.AppPrefs
 import com.cannonremote.app.ui.BlePermissions
+import com.cannonremote.app.ui.LocalizedActivity
 import com.cannonremote.app.ui.theme.CanonRemoteTheme
 import com.cannonremote.app.ui.theme.applyWindowTheme
 import com.cannonremote.app.ui.theme.extended
@@ -72,7 +73,7 @@ private data class ScannedDevice(
     val isCanon: Boolean,
 )
 
-class DeviceActivity : ComponentActivity() {
+class DeviceActivity : LocalizedActivity() {
 
     private val permissionLauncher =
         registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { granted ->
@@ -180,10 +181,10 @@ private fun DeviceScreen(
     Scaffold(
         topBar = {
             CenterAlignedTopAppBar(
-                title = { Text("连接相机") },
+                title = { Text(stringResource(R.string.connect_camera)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "返回")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.nav_back))
                     }
                 },
                 colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
@@ -236,8 +237,8 @@ private fun DeviceScreen(
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                 ) {
                     Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text("蓝牙未开启", style = MaterialTheme.typography.titleSmall)
-                        Button(onClick = onRequestEnableBt) { Text("打开蓝牙") }
+                        Text(stringResource(R.string.bt_off), style = MaterialTheme.typography.titleSmall)
+                        Button(onClick = onRequestEnableBt) { Text(stringResource(R.string.bt_turn_on)) }
                     }
                 }
             }
@@ -257,23 +258,21 @@ private fun DeviceScreen(
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                         Spacer(Modifier.width(8.dp))
-                        Text("停止扫描")
+                        Text(stringResource(R.string.scan_stop))
                     } else {
                         Icon(Icons.AutoMirrored.Filled.BluetoothSearching, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(8.dp))
-                        Text("扫描设备")
+                        Text(stringResource(R.string.scan_start))
                     }
                 }
                 Spacer(Modifier.width(12.dp))
                 if (scanning) {
-                    Text("正在搜索…", style = MaterialTheme.typography.bodyMedium)
+                    Text(stringResource(R.string.scanning_in_progress), style = MaterialTheme.typography.bodyMedium)
                 }
             }
 
             Text(
-                "提示：首次配对时，请在相机菜单中选择“连接至无线遥控器” → " +
-                    "“添加要连接的设备”，进入配对模式后点击下方列表中的相机。" +
-                    "已配对的相机可直接点击连接。",
+                stringResource(R.string.device_pairing_hint),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 lineHeight = 20.sp,
@@ -323,11 +322,11 @@ private fun RememberedCard(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Text("当前设备", style = MaterialTheme.typography.titleSmall)
+            Text(stringResource(R.string.device_current), style = MaterialTheme.typography.titleSmall)
 
             if (remembered == null) {
                 Text(
-                    "未设置。扫描并点击列表中的相机即可配对并记住。",
+                    stringResource(R.string.device_none),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -359,10 +358,10 @@ private fun RememberedCard(
 
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (remembered != null && connectionState is ConnectionState.Disconnected) {
-                    Button(onClick = onReconnect) { Text("重新连接") }
+                    Button(onClick = onReconnect) { Text(stringResource(R.string.reconnect)) }
                 }
                 if (connectionState !is ConnectionState.Disconnected) {
-                    OutlinedButton(onClick = onDisconnect) { Text("断开连接") }
+                    OutlinedButton(onClick = onDisconnect) { Text(stringResource(R.string.disconnect)) }
                 }
                 if (remembered != null) {
                     OutlinedButton(
@@ -373,7 +372,7 @@ private fun RememberedCard(
                     ) {
                         Icon(Icons.Filled.LinkOff, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(4.dp))
-                        Text("忘记设备")
+                        Text(stringResource(R.string.forget_device))
                     }
                 }
             }
@@ -406,7 +405,7 @@ private fun DeviceRow(device: ScannedDevice, picked: Boolean, onClick: () -> Uni
                         Spacer(Modifier.width(8.dp))
                         AssistChip(
                             onClick = {},
-                            label = { Text("佳能", style = MaterialTheme.typography.labelSmall) },
+                            label = { Text(stringResource(R.string.canon_chip), style = MaterialTheme.typography.labelSmall) },
                         )
                     }
                 }

@@ -2,6 +2,7 @@ package com.cannonremote.app.data
 
 import android.content.Context
 import android.content.SharedPreferences
+import com.cannonremote.app.R
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
@@ -9,13 +10,13 @@ import kotlinx.coroutines.flow.StateFlow
 enum class VolumeKeyAction {
     NONE, SHUTTER, FOCUS, DELAYED, INTERVAL;
 
-    /** 设置界面显示名 */
-    val label: String get() = when (this) {
-        NONE -> "无"
-        SHUTTER -> "快门"
-        FOCUS -> "对焦"
-        DELAYED -> "延时拍摄"
-        INTERVAL -> "间隔拍摄"
+    /** 设置界面显示名的资源（按界面语言解析） */
+    val labelRes: Int get() = when (this) {
+        NONE -> R.string.action_none
+        SHUTTER -> R.string.action_shutter
+        FOCUS -> R.string.action_focus
+        DELAYED -> R.string.action_delayed
+        INTERVAL -> R.string.action_interval
     }
 }
 
@@ -23,11 +24,11 @@ enum class VolumeKeyAction {
 enum class ThemeMode {
     SYSTEM, LIGHT, DARK;
 
-    /** 设置界面显示名 */
-    val label: String get() = when (this) {
-        SYSTEM -> "跟随系统"
-        LIGHT -> "浅色"
-        DARK -> "深色"
+    /** 设置界面显示名的资源（按界面语言解析） */
+    val labelRes: Int get() = when (this) {
+        SYSTEM -> R.string.theme_system
+        LIGHT -> R.string.theme_light
+        DARK -> R.string.theme_dark
     }
 }
 

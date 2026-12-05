@@ -1,6 +1,122 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">佳能遥控</string>
-    <string name="volume_key_a11y_service_label">佳能遥控 · 音量键遥控</string>
-    <string name="volume_key_a11y_description">开启后，在“熄屏音量键仍可用”开启且相机已连接时，本服务会拦截音量键并转发为快门/对焦/延时/间隔拍摄等遥控功能；功能关闭时音量键保持原样。</string>
+    <!-- 默认资源 = 英文；中文在 values-zh。应用内语言设置见 data/AppLanguage -->
+
+    <!-- 应用名与顶栏标题 -->
+    <string name="app_name">Canon Remote</string>
+
+    <!-- 通用 -->
+    <string name="nav_back">Back</string>
+    <string name="connect_camera">Connect camera</string>
+    <string name="nav_settings">Settings</string>
+    <string name="cancel">Cancel</string>
+    <string name="start">Start</string>
+    <string name="stop">Stop</string>
+    <string name="saved">Saved ✓</string>
+    <string name="device_generic">Camera</string>
+    <string name="canon_chip">Canon</string>
+    <string name="cd_shutter">Shutter</string>
+    <string name="requires_connection">Available after connecting a camera</string>
+
+    <!-- 主界面：连接状态 -->
+    <string name="status_connected">Connected · %1$s</string>
+    <string name="status_connecting">Connecting to %1$s…</string>
+    <string name="status_disconnected">Not connected · Tap the camera icon at the top left to connect</string>
+    <string name="hint_usage">How to use\n① Camera menu: choose “Connect to wireless remote” → “Add a device to connect to” to enter pairing mode\n② In the app tap “Scan devices”, then pick your Canon camera from the list to pair and connect\n③ If connecting fails, wake the camera (half-press the shutter or light up the screen) and retry\n④ Shutter and AF support press-and-hold: “press” while held, “release” when let go\n⑤ Volume keys can be mapped to shutter / focus / self-timer / interval shooting in Settings</string>
+
+    <!-- 延时拍摄 / 间隔拍摄 -->
+    <string name="delayed_title">Self-timer</string>
+    <string name="delayed_seconds_label">Delay (s)</string>
+    <string name="delayed_seconds_left">seconds until the shot</string>
+    <string name="interval_title">Interval shooting</string>
+    <string name="interval_seconds_label">Interval (s)</string>
+    <string name="interval_shots_label">Shots</string>
+    <string name="interval_progress">Shot %1$d of %2$d</string>
+    <string name="interval_next">Next in %1$ds</string>
+    <string name="start_interval">Start interval shooting</string>
+
+    <!-- 连接相机 -->
+    <string name="bt_off">Bluetooth is off</string>
+    <string name="bt_turn_on">Turn on Bluetooth</string>
+    <string name="scan_start">Scan devices</string>
+    <string name="scan_stop">Stop scanning</string>
+    <string name="scanning_in_progress">Searching…</string>
+    <string name="device_current">Current camera</string>
+    <string name="device_none">Not set. Scan and tap a camera in the list to pair and remember it.</string>
+    <string name="device_pairing_hint">Tip: for first-time pairing, choose “Connect to wireless remote” → “Add a device to connect to” in the camera menu to enter pairing mode, then tap the camera in the list below. Already-paired cameras connect directly when tapped.</string>
+    <string name="reconnect">Reconnect</string>
+    <string name="disconnect">Disconnect</string>
+    <string name="forget_device">Forget device</string>
+
+    <!-- 设置 -->
+    <string name="settings_title">Settings</string>
+    <string name="section_appearance">Appearance</string>
+    <string name="theme_label">Theme</string>
+    <string name="theme_system">System default</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="section_language">Language</string>
+    <string name="language_system">System default</string>
+    <string name="language_chinese">简体中文</string>
+    <string name="language_traditional_chinese">繁體中文</string>
+    <string name="language_english">English</string>
+    <string name="section_shooting">Shooting</string>
+    <string name="shutter_hold_label">Shutter press→release interval (ms)</string>
+    <string name="shutter_hold_hint">Interval between the press and release shutter commands for a single shot. Typically 100–300 ms; default %1$d ms</string>
+    <string name="shutter_hold_error">Enter a number in the range %1$d–%2$d</string>
+    <string name="shutter_hold_note">Note: a too-small interval may not leave the camera enough time to respond, while a too-large one slows continuous shooting. If shots are being missed, increase the value slightly.</string>
+    <string name="section_volume_keys">Volume keys</string>
+    <string name="volume_up_key">Volume up key</string>
+    <string name="volume_down_key">Volume down key</string>
+    <string name="screen_off_keys">Volume keys work with screen off</string>
+    <string name="screen_off_keys_hint">Requires the accessibility service below; takes effect while a camera is connected.</string>
+    <string name="a11y_on">Accessibility service: enabled ✓</string>
+    <string name="a11y_off">Accessibility service: not enabled</string>
+    <string name="a11y_needed">This service is required to intercept volume keys; once enabled they also work outside the app</string>
+    <string name="a11y_go_enable">Enable</string>
+    <string name="section_about">About</string>
+    <string name="project_homepage">Project homepage</string>
+    <string name="ai_note">This app is entirely AI-generated</string>
+
+    <!-- 音量键动作（设置下拉与音量键提示共用） -->
+    <string name="action_none">None</string>
+    <string name="action_shutter">Shutter</string>
+    <string name="action_focus">Focus</string>
+    <string name="action_delayed">Self-timer</string>
+    <string name="action_interval">Interval shooting</string>
+
+    <!-- 蓝牙错误与流程提示 -->
+    <string name="err_bt_unavailable">Bluetooth unavailable</string>
+    <string name="err_bt_permission">Missing Bluetooth permission: %1$s</string>
+    <string name="err_scan_failed">Scan failed (errorCode=%1$d)</string>
+    <string name="err_service_discovery_start">Could not start service discovery</string>
+    <string name="err_service_discovery">Service discovery failed (status=%1$d)</string>
+    <string name="err_remote_service_missing">Canon remote service not found. Make sure the camera’s Bluetooth is set to Remote mode.</string>
+    <string name="err_wake_camera">Connection failed or dropped. Wake the camera (half-press the shutter or light up its screen) and retry from the connect screen.</string>
+    <string name="err_bond_incomplete">System pairing did not complete; cannot connect to the camera</string>
+    <string name="err_bond_missing_device">The camera requires an encrypted connection, but device info is missing</string>
+    <string name="err_bond_start">Starting system pairing failed: %1$s</string>
+    <string name="hint_bond_confirm">The camera requires an encrypted connection: confirm it in the “Bluetooth pairing request” dialog on this phone</string>
+    <string name="err_pairing_write">Pairing write failed (status=%1$d)</string>
+    <string name="err_command_write">Command write failed</string>
+    <string name="err_command_write_status">Command write failed (status=%1$d)</string>
+    <string name="err_characteristic_missing">Target characteristic not found (%1$s)</string>
+
+    <!-- 拍摄通知 -->
+    <string name="notif_channel_name">Shooting progress</string>
+    <string name="notif_channel_desc">Ongoing progress notification for self-timer and interval shooting</string>
+    <string name="notif_title">Canon Remote · shooting</string>
+    <string name="notif_preparing">Preparing to shoot…</string>
+    <string name="notif_delayed_progress">Self-timer · shooting in %1$d s</string>
+    <string name="notif_interval_progress">Interval shooting · shot %1$d/%2$d</string>
+    <string name="notif_next_in"> · next in %1$ds</string>
+
+    <!-- 熄屏音量键提示 -->
+    <string name="vk_feedback_prefix">Volume key → %1$s</string>
+    <string name="vk_interval_started">Interval shooting: started</string>
+    <string name="vk_interval_stopped">Interval shooting: stopped</string>
+
+    <!-- 系统设置中的无障碍服务（跟随系统语言） -->
+    <string name="volume_key_a11y_service_label">Canon Remote · Volume key remote</string>
+    <string name="volume_key_a11y_description">When enabled, while “Volume keys work with screen off” is on and a camera is connected, this service intercepts volume keys and forwards them as remote commands (shutter / focus / self-timer / interval shooting); when off, volume keys keep their normal behavior.</string>
 </resources>
